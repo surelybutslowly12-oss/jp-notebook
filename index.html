@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="ja">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,8 +15,8 @@
   :root{
     --ink:#1a1a18; --muted:#8a8a84; --faint:#b5b5ae;
     --line:#e3e3de; --line-dark:#cfcfc8; --bg:#fff; --side:#fafaf8;
-    --serif:"Noto Serif TC","Songti TC","PMingLiU","Hiragino Mincho ProN","Yu Mincho",serif;
-    --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Hiragino Sans","Microsoft JhengHei",sans-serif;
+    --serif:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP","Noto Serif TC",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Noto Sans JP","PingFang TC",sans-serif;
   }
   *{box-sizing:border-box;margin:0;padding:0}
   html{-webkit-text-size-adjust:100%}
@@ -164,79 +164,79 @@
 <body>
 <div class="layout">
   <aside>
-    <h1>筆記</h1>
-    <div class="sub">日常記錄・按日整理</div>
-    <button class="new-btn" id="newBtn" type="button"><span class="plus">＋</span>寫一則筆記</button>
-    <div class="side-label">我的筆記</div>
+    <h1>ノート</h1>
+    <div class="sub">日々の記録・日付順</div>
+    <button class="new-btn" id="newBtn" type="button"><span class="plus">＋</span>ノートを書く</button>
+    <div class="side-label">マイノート</div>
     <nav class="side-nav">
-      <button class="side-item active" id="navAll" type="button"><span class="ico">▤</span>所有記錄<span class="count" id="navAllCount">0</span></button>
-      <button class="side-item" id="navToday" type="button"><span class="ico">▦</span>今天<span class="count" id="navTodayCount"></span></button>
+      <button class="side-item active" id="navAll" type="button"><span class="ico">▤</span>すべての記録<span class="count" id="navAllCount">0</span></button>
+      <button class="side-item" id="navToday" type="button"><span class="ico">▦</span>今日<span class="count" id="navTodayCount"></span></button>
     </nav>
-    <div class="side-label">日期索引</div>
+    <div class="side-label">日付</div>
     <div class="date-index" id="dateIndex"></div>
-    <div class="side-foot"><b>你的私人筆記本</b><br>跨裝置同步，持續記錄</div>
+    <div class="side-foot"><b>プライベートノート</b><br>デバイス間で同期</div>
   </aside>
   <main>
     <div class="topbar">
       <span>Notebook / 日々の記録</span>
-      <span class="right"><span>私人空間</span><button class="sync-mini" id="syncMini" type="button">sync</button></span>
+      <span class="right"><span>プライベート</span><button class="sync-mini" id="syncMini" type="button">sync</button></span>
     </div>
     <div class="today-line" id="todayLine"></div>
-    <div class="intro">文字、照片與想法，依日期收存。需要時，整理成一份 PDF。</div>
+    <div class="intro">文字、写真、考えを日付ごとに保存。必要なときに PDF にまとめられます。</div>
     <section class="editor" id="editor">
       <div class="editor-head">
-        <span class="label" id="editorLabel">新增記錄</span>
-        <input type="date" id="noteDate" aria-label="筆記日期">
+        <span class="label" id="editorLabel">新しい記録</span>
+        <input type="date" id="noteDate" aria-label="ノートの日付">
       </div>
-      <input class="title-input" id="noteTitle" type="text" placeholder="給這一頁一個標題（可留空）" autocomplete="off">
-      <textarea class="body-input" id="noteBody" placeholder="貼上文字、拖入圖片，或從這裡開始寫……"></textarea>
+      <input class="title-input" id="noteTitle" type="text" placeholder="このページにタイトルをつける（空欄でも可）" autocomplete="off">
+      <textarea class="body-input" id="noteBody" placeholder="文字を貼る、画像をドロップ、またはここから書く……"></textarea>
       <div class="editor-images" id="editorImages"></div>
       <div class="editor-foot">
-        <button class="attach-btn" id="attachBtn" type="button">▧ 加入圖片／文字檔</button>
+        <button class="attach-btn" id="attachBtn" type="button">▧ 画像／テキストファイルを追加</button>
         <input type="file" id="fileInput" accept="image/*,.txt,.md,text/plain" multiple hidden>
-        <button class="cancel-btn" id="cancelEditBtn" type="button">取消編輯</button>
-        <label class="also-pdf"><input type="checkbox" id="alsoPdf">同時匯出 PDF</label>
-        <button class="save-btn" id="saveBtn" type="button">收進筆記本 ↗</button>
+        <button class="cancel-btn" id="cancelEditBtn" type="button">編集をキャンセル</button>
+        <label class="also-pdf"><input type="checkbox" id="alsoPdf">PDF も書き出す</label>
+        <button class="save-btn" id="saveBtn" type="button">ノートに保存 ↗</button>
       </div>
-      <div class="draft-hint">文字草稿暫存在此裝置，按「收進筆記本」後就存上雲端</div>
+      <div class="draft-hint">下書きはこのデバイスに一時保存され、「ノートに保存」でクラウドに保存されます</div>
     </section>
     <div class="list-head">
-      <h2>所有筆記</h2>
-      <span class="total" id="totalLabel">0 則記錄</span>
-      <button class="pdf-btn" id="selectPdfBtn" type="button">⇩ 選擇匯出 PDF</button>
+      <h2>すべてのノート</h2>
+      <span class="total" id="totalLabel">0 件の記録</span>
+      <button class="pdf-btn" id="selectPdfBtn" type="button">⇩ 選択して PDF に書き出す</button>
     </div>
     <div class="select-bar" id="selectBar">
-      <button id="selectAllBtn" type="button">全選目前列表</button>
-      <button class="primary" id="exportSelectedBtn" type="button">匯出已選</button>
-      <button id="cancelSelectBtn" type="button">取消</button>
+      <button id="selectAllBtn" type="button">表示中をすべて選択</button>
+      <button class="primary" id="exportSelectedBtn" type="button">選択を書き出す</button>
+      <button id="cancelSelectBtn" type="button">キャンセル</button>
       <span class="sel-count" id="selCount"></span>
     </div>
     <div class="search-row">
-      <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="尋找筆記裡的字句…"></label>
-      <input class="date-filter" id="dateFilter" type="date" aria-label="依日期篩選">
+      <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="ノートの中を検索…"></label>
+      <input class="date-filter" id="dateFilter" type="date" aria-label="日付で絞り込む">
     </div>
     <div class="filter-note" id="filterNote"></div>
     <div id="noteList"></div>
   </main>
 </div>
 <div class="sheet-back" id="syncSheet">
-  <div class="sheet" role="dialog" aria-label="跨裝置同步">
-    <h3>跨裝置同步</h3>
-    <p>筆記存在私人 repo <b>a-note-data</b> 的 <b>jp-notebook.json</b>，和 A.note、JP VOCAB 分開。
-    每一台裝置貼一次相同的 token 就好，之後打開 app、改完筆記都會自動同步。token 只存在這台裝置，不會上傳到公開 repo。</p>
+  <div class="sheet" role="dialog" aria-label="デバイス間同期">
+    <h3>デバイス間同期</h3>
+    <p>ノートはプライベート repo <b>a-note-data</b> の <b>jp-notebook.json</b> に保存され、A.note や JP VOCAB とは別です。
+    各デバイスで同じ token を一度貼るだけで、アプリを開いたときや編集後に自動で同期されます。token はこのデバイスにのみ保存され、公開 repo にはアップロードされません。</p>
     <div class="status" id="syncStatus">未設定</div>
-    <input type="password" id="syncTokenInput" placeholder="貼上和 A.note 相同的 token" autocomplete="off">
+    <input type="password" id="syncTokenInput" placeholder="A.note と同じ token を貼る" autocomplete="off">
     <div class="row">
-      <button class="primary" id="syncNowBtn" type="button">儲存並同步</button>
-      <button id="syncCloseBtn" type="button">關閉</button>
-      <button class="danger" id="syncClearBtn" type="button" style="display:none">清除 token</button>
+      <button class="primary" id="syncNowBtn" type="button">保存して同期</button>
+      <button id="syncCloseBtn" type="button">閉じる</button>
+      <button class="danger" id="syncClearBtn" type="button" style="display:none">token を削除</button>
     </div>
     <hr>
-    <h3>備份</h3>
-    <p>匯出 JSON 備份，或把舊 app 匯出的 JSON 匯入（合併，不會覆蓋現有筆記）。</p>
+    <h3>バックアップ</h3>
+    <p>JSON バックアップを書き出すか、旧アプリから書き出した JSON を読み込めます（統合され、既存のノートは上書きされません）。</p>
     <div class="row" style="margin-top:14px">
-      <button id="exportBackupBtn" type="button">匯出備份 JSON</button>
-      <button id="importBackupBtn" type="button">匯入備份 JSON</button>
+      <button id="exportBackupBtn" type="button">バックアップ JSON を書き出す</button>
+      <button id="importBackupBtn" type="button">バックアップ JSON を読み込む</button>
       <input type="file" id="backupInput" accept=".json,application/json" hidden>
     </div>
   </div>
@@ -260,7 +260,7 @@
   function hashId(str){var h1=5381,h2=52711;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);
     h1=((h1<<5)+h1+c)>>>0;h2=((h2<<5)+h2+c)>>>0;}
     return 'imp-'+h1.toString(36)+h2.toString(36);}
-  var WEEK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  var WEEK=['日曜日','月曜日','火曜日','水曜日','木曜日','金曜日','土曜日'];
   function parseDate(s){var p=String(s||'').split('-');if(p.length!==3)return null;
     var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d;}
   function dateLabel(s){var d=parseDate(s);if(!d)return s||'';
@@ -377,7 +377,7 @@
   }catch(e){/* corrupt local copy: start empty, sync can refill */}
   function saveLocal(){
     try{localStorage.setItem(DATA_KEY,JSON.stringify(state.data));return true;}
-    catch(e){toast('這台裝置空間不足，先匯出備份或同步');return false;}
+    catch(e){toast('このデバイスの空き容量が不足しています。バックアップを書き出すか同期してください');return false;}
   }
 
   /* ---------- rendering ---------- */
@@ -405,25 +405,25 @@
   }
   function renderList(){
     var list=visibleNotes();
-    $('totalLabel').textContent=state.data.notes.length+' 則記錄'+
-      ((state.filterDate||state.search)?'（顯示 '+list.length+' 則）':'');
+    $('totalLabel').textContent=state.data.notes.length+' 件の記録'+
+      ((state.filterDate||state.search)?'（'+list.length+' 件を表示中）':'');
     var note=$('filterNote');
     if(state.filterDate||state.search){
       note.className='filter-note show';
-      note.innerHTML='篩選中'+(state.filterDate?'：'+esc(dateLabel(state.filterDate)):'')+
+      note.innerHTML='絞り込み中'+(state.filterDate?'：'+esc(dateLabel(state.filterDate)):'')+
         (state.search?'　「'+esc(state.search)+'」':'')+
-        '　<button type="button" id="clearFilterBtn">清除篩選</button>';
+        '　<button type="button" id="clearFilterBtn">絞り込みを解除</button>';
       $('clearFilterBtn').addEventListener('click',clearFilters);
     }else{note.className='filter-note';note.innerHTML='';}
     if(!list.length){
       $('noteList').innerHTML='<div class="empty">'+
-        (state.data.notes.length?'找不到符合的筆記。':'還沒有筆記。<br>在上面寫下第一則日文吧。')+'</div>';
+        (state.data.notes.length?'条件に合うノートがありません。':'まだノートがありません。<br>上で最初の記録を書きましょう。')+'</div>';
     }else{
       $('noteList').innerHTML=list.map(function(n){
         var d=parseDate(n.date);
         var md=d?pad(d.getMonth()+1)+' / '+pad(d.getDate()):n.date;
         var wd=d?WEEK[d.getDay()]+'・'+d.getFullYear():'';
-        var title=n.title.trim()||(n.body.trim().split('\n')[0]||'（圖片）');
+        var title=n.title.trim()||(n.body.trim().split('\n')[0]||'（画像）');
         var showBody=n.title.trim()?n.body:n.body;
         return '<article class="note" data-id="'+esc(n.id)+'">'+
           '<label class="pick"><input type="checkbox" class="pick-box" data-id="'+esc(n.id)+'"'+
@@ -435,9 +435,9 @@
             return '<img src="'+src+'" alt="">';}).join('')+'</div>':'')+
           '</div>'+
           '<div class="actions">'+
-            '<button type="button" data-act="edit" title="編輯">✎</button>'+
-            '<button type="button" data-act="pdf" title="匯出 PDF">⇩</button>'+
-            '<button type="button" data-act="del" title="刪除">🗑</button>'+
+            '<button type="button" data-act="edit" title="編集">✎</button>'+
+            '<button type="button" data-act="pdf" title="PDF に書き出す">⇩</button>'+
+            '<button type="button" data-act="del" title="削除">🗑</button>'+
           '</div></article>';
       }).join('');
     }
@@ -456,7 +456,7 @@
   function renderEditorImages(){
     $('editorImages').innerHTML=state.editorImages.map(function(src,i){
       return '<div class="thumb"><img src="'+src+'" alt="">'+
-        '<button type="button" data-remove-img="'+i+'" title="移除圖片">×</button></div>';
+        '<button type="button" data-remove-img="'+i+'" title="画像を削除">×</button></div>';
     }).join('');
   }
   function saveDraft(){
@@ -468,8 +468,8 @@
   function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
   function resetEditor(keepDate){
     state.editingId=null;state.editorImages=[];
-    $('editorLabel').textContent='新增記錄';
-    $('saveBtn').textContent='收進筆記本 ↗';
+    $('editorLabel').textContent='新しい記録';
+    $('saveBtn').textContent='ノートに保存 ↗';
     $('cancelEditBtn').style.display='none';
     $('noteTitle').value='';$('noteBody').value='';$('alsoPdf').checked=false;
     if(!keepDate)$('noteDate').value=todayStr();
@@ -477,8 +477,8 @@
   }
   function startEdit(note){
     state.editingId=note.id;state.editorImages=note.images.slice();
-    $('editorLabel').textContent='編輯記錄';
-    $('saveBtn').textContent='儲存修改 ↗';
+    $('editorLabel').textContent='記録を編集';
+    $('saveBtn').textContent='変更を保存 ↗';
     $('cancelEditBtn').style.display='inline';
     $('noteDate').value=note.date;$('noteTitle').value=note.title;
     $('noteBody').value=note.body;$('alsoPdf').checked=false;
@@ -489,12 +489,12 @@
   function saveNote(){
     var title=$('noteTitle').value.trim(),body=$('noteBody').value;
     if(!title&&!body.trim()&&!state.editorImages.length){
-      toast('先寫一點內容再收進筆記本');$('noteBody').focus();return;
+      toast('まず内容を書いてから保存してください');$('noteBody').focus();return;
     }
     var date=$('noteDate').value||todayStr(),now=new Date().toISOString(),saved;
     if(state.editingId){
       var idx=state.data.notes.findIndex(function(n){return n.id===state.editingId;});
-      if(idx<0){toast('這則筆記已不存在');resetEditor();render();return;}
+      if(idx<0){toast('このノートはもう存在しません');resetEditor();render();return;}
       saved=Object.assign({},state.data.notes[idx],
         {date:date,title:title,body:body,images:state.editorImages.slice(),updatedAt:now});
       state.data.notes[idx]=saved;
@@ -508,16 +508,16 @@
     var alsoPdf=$('alsoPdf').checked;
     resetEditor(true);$('noteDate').value=todayStr();
     render();scheduleSync();
-    toast('已收進筆記本');
+    toast('ノートに保存しました');
     if(alsoPdf)exportPdf([saved]);
   }
   function deleteNote(note){
-    if(!window.confirm('刪除這則筆記？\n'+(note.title||note.body.slice(0,40))))return;
+    if(!window.confirm('このノートを削除しますか？\n'+(note.title||note.body.slice(0,40))))return;
     state.data.notes=state.data.notes.filter(function(n){return n.id!==note.id;});
     state.data.deleted[note.id]=new Date().toISOString();
     delete state.selected[note.id];
     if(state.editingId===note.id)resetEditor();
-    saveLocal();render();scheduleSync();toast('已刪除');
+    saveLocal();render();scheduleSync();toast('削除しました');
   }
 
   function compressImage(file){
@@ -539,31 +539,31 @@
     var list=Array.prototype.slice.call(files||[]);
     list.forEach(function(file){
       if(file.type.indexOf('image/')===0){
-        if(state.editorImages.length>=MAX_IMAGES){toast('一則最多 '+MAX_IMAGES+' 張圖片');return;}
+        if(state.editorImages.length>=MAX_IMAGES){toast('1 件につき画像は最大 '+MAX_IMAGES+' 枚までです');return;}
         compressImage(file).then(function(src){
           if(state.editorImages.length<MAX_IMAGES){
             state.editorImages.push(src);renderEditorImages();}
-        }).catch(function(){toast('這張圖片讀不進來');});
+        }).catch(function(){toast('この画像を読み込めませんでした');});
       }else if(/\.txt$|\.md$/i.test(file.name)||file.type.indexOf('text/')===0){
         file.text().then(function(text){
           var cur=$('noteBody').value;
           $('noteBody').value=cur+(cur&&!cur.endsWith('\n')?'\n':'')+text;
           if(!$('noteTitle').value.trim())
             $('noteTitle').value=file.name.replace(/\.(txt|md)$/i,'');
-          saveDraft();toast('已加入文字檔');
-        }).catch(function(){toast('這個文字檔讀不進來');});
-      }else toast('只支援圖片和 .txt／.md 文字檔');
+          saveDraft();toast('テキストファイルを追加しました');
+        }).catch(function(){toast('このテキストファイルを読み込めませんでした');});
+      }else toast('画像と .txt／.md テキストファイルのみ対応しています');
     });
   }
 
   /* ---------- PDF (print) ---------- */
   function exportPdf(notes){
-    if(!notes.length){toast('先選要匯出的筆記');return;}
+    if(!notes.length){toast('書き出すノートを選んでください');return;}
     var sorted=notes.slice().sort(function(a,b){return -sortNotes(a,b);});
-    var title=sorted.length===1?(sorted[0].title||'筆記 '+sorted[0].date):'筆記 '+sorted.length+' 則';
+    var title=sorted.length===1?(sorted[0].title||'ノート '+sorted[0].date):'ノート '+sorted.length+' 件';
     var w=window.open('','_blank');
-    if(!w){toast('瀏覽器擋住了新視窗，允許彈出視窗後再匯出');return;}
-    var html='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>'+esc(title)+'</title>'+
+    if(!w){toast('ブラウザが新しいウィンドウをブロックしました。ポップアップを許可してから書き出してください');return;}
+    var html='<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>'+esc(title)+'</title>'+
       '<style>body{font-family:"Noto Serif TC","Songti TC","Hiragino Mincho ProN",serif;color:#1a1a18;'+
       'max-width:720px;margin:40px auto;padding:0 24px;line-height:1.9}'+
       '.head{font-size:11px;letter-spacing:.22em;color:#8a8a84;font-family:sans-serif;'+
@@ -593,8 +593,8 @@
   }
   function updateSelCount(){
     var n=Object.keys(state.selected).filter(function(id){return state.selected[id];}).length;
-    $('selCount').textContent=n?('已選 '+n+' 則'):'';
-    $('exportSelectedBtn').textContent=n?('匯出已選（'+n+'）'):'匯出已選';
+    $('selCount').textContent=n?(n+' 件を選択中'):'';
+    $('exportSelectedBtn').textContent=n?('選択を書き出す（'+n+'）'):'選択を書き出す';
   }
 
   /* ---------- GitHub sync ---------- */
@@ -619,11 +619,11 @@
     var el=$('syncStatus');el.textContent=text;el.className='status'+(kind?' '+kind:'');
     var m=String(text).match(/(\d{2}:\d{2})/);
     $('syncMini').textContent=kind==='ok'?('sync ✓'+(m?' '+m[1]:'')):
-      kind==='error'?'sync !':(text==='同步中…'?'sync …':'sync');
+      kind==='error'?'sync !':(text==='同期中…'?'sync …':'sync');
     $('syncMini').className='sync-mini'+(kind?' '+kind:'');
-    $('syncMini').title='跨裝置同步：'+text;
+    $('syncMini').title='デバイス間同期：'+text;
     $('syncClearBtn').style.display=syncConfig.token?'inline-block':'none';
-    $('syncTokenInput').placeholder=syncConfig.token?'token 已保存（要換再貼新的）':'貼上和 A.note 相同的 token';
+    $('syncTokenInput').placeholder=syncConfig.token?'token 保存済み（変更する場合は新しいものを貼る）':'A.note と同じ token を貼る';
   }
   function b64EncodeUtf8(str){
     var bytes=new TextEncoder().encode(str),bin='';
@@ -645,9 +645,9 @@
     return fetch(syncUrl()+'?ref='+SYNC_TARGET.branch,
       {headers:syncHeaders(),cache:'no-store'}).then(function(res){
       if(res.status===404)return {snapshot:null,sha:null};
-      if(res.status===401)throw new Error('token 無效，請確認貼的是完整的 token');
-      if(res.status===403)throw new Error('token 權限不足，或 GitHub 次數限制（403）');
-      if(!res.ok)throw new Error('讀取同步檔案失敗（HTTP '+res.status+'）');
+      if(res.status===401)throw new Error('token が無効です。完全な token を貼っているか確認してください');
+      if(res.status===403)throw new Error('token の権限が不足しているか、GitHub の制限に達しています（403）');
+      if(!res.ok)throw new Error('同期ファイルの読み込みに失敗しました（HTTP '+res.status+'）');
       return res.json().then(function(meta){
         var textPromise;
         if(meta.content&&meta.encoding==='base64'){
@@ -657,16 +657,16 @@
           textPromise=fetch(syncUrl()+'?ref='+SYNC_TARGET.branch,
             {headers:syncHeaders('application/vnd.github.raw+json'),cache:'no-store'})
             .then(function(r){
-              if(!r.ok)throw new Error('同步檔案讀不到，已停止同步（沒有覆蓋任何資料）');
+              if(!r.ok)throw new Error('同期ファイルを読み込めないため、同期を停止しました（データは上書きされていません）');
               return r.text();});
         }else{
-          throw new Error('同步檔案是空的，已停止同步（沒有覆蓋任何資料）');
+          throw new Error('同期ファイルが空のため、同期を停止しました（データは上書きされていません）');
         }
         return textPromise.then(function(text){
-          if(!text.trim())throw new Error('同步檔案是空的，已停止同步（沒有覆蓋任何資料）');
+          if(!text.trim())throw new Error('同期ファイルが空のため、同期を停止しました（データは上書きされていません）');
           var parsed;
           try{parsed=JSON.parse(text);}
-          catch(e){throw new Error('同步檔案格式不正確，已停止同步（沒有覆蓋任何資料）');}
+          catch(e){throw new Error('同期ファイルの形式が正しくないため、同期を停止しました（データは上書きされていません）');}
           return {snapshot:normalizeSnapshot(parsed),sha:meta.sha||null};
         });
       });
@@ -679,21 +679,21 @@
     return fetch(syncUrl(),{method:'PUT',
       headers:Object.assign({},syncHeaders(),{'Content-Type':'application/json'}),
       body:JSON.stringify(body)}).then(function(res){
-      if(res.status===401)throw new Error('token 無效，請確認貼的是完整的 token');
-      if(res.status===403)throw new Error('token 權限不足，或 GitHub 次數限制（403）');
-      if(res.status===404)throw new Error('找不到私人 repo，或 token 沒有這個 repo 的權限');
+      if(res.status===401)throw new Error('token が無効です。完全な token を貼っているか確認してください');
+      if(res.status===403)throw new Error('token の権限が不足しているか、GitHub の制限に達しています（403）');
+      if(res.status===404)throw new Error('プライベート repo が見つからないか、token にその repo への権限がありません');
       if(res.status===409||res.status===422){
         var err=new Error('conflict');err.code='conflict';throw err;}
-      if(!res.ok)throw new Error('上傳同步檔案失敗（HTTP '+res.status+'）');
+      if(!res.ok)throw new Error('同期ファイルのアップロードに失敗しました（HTTP '+res.status+'）');
     });
   }
   function syncNow(manual){
     if(!syncConfig.token){
-      if(manual)setSyncStatus('還沒貼 token','error');
+      if(manual)setSyncStatus('token がまだ貼られていません','error');
       return Promise.resolve(false);
     }
     if(syncInFlight){syncQueued=true;return syncInFlight;}
-    setSyncStatus('同步中…');
+    setSyncStatus('同期中…');
     var attempt=function(left){
       return fetchRemote().then(function(remote){
         // Merge against local state as it is now, so an edit made while the
@@ -705,7 +705,7 @@
           state.data=merged;saveLocal();render();
           syncConfig.lastSyncAt=new Date().toISOString();saveSyncConfig();
           setSyncStatus('同期済み '+syncTimeLabel(syncConfig.lastSyncAt),'ok');
-          if(manual)toast('同步完成');
+          if(manual)toast('同期が完了しました');
           return true;
         };
         if(!needPush)return done();
@@ -716,10 +716,10 @@
       });
     };
     syncInFlight=attempt(1).catch(function(err){
-      var msg=(err&&err.name==='TypeError')?'連不上 GitHub，請確認網路':
-        ((err&&err.message)||'同步失敗');
-      setSyncStatus('同步失敗：'+msg,'error');
-      if(manual)toast('同步失敗：'+msg);
+      var msg=(err&&err.name==='TypeError')?'GitHub に接続できません。ネットワークを確認してください':
+        ((err&&err.message)||'同期に失敗しました');
+      setSyncStatus('同期に失敗しました：'+msg,'error');
+      if(manual)toast('同期に失敗しました：'+msg);
       return false;
     }).then(function(ok){
       syncInFlight=null;
@@ -746,16 +746,16 @@
     file.text().then(function(text){
       var parsed;
       try{parsed=JSON.parse(text);}
-      catch(e){toast('這個檔案不是 JSON，匯入取消');return;}
+      catch(e){toast('このファイルは JSON ではないため、読み込みを中止しました');return;}
       var incoming=normalizeSnapshot(parsed);
-      if(!incoming.notes.length){toast('檔案裡找不到筆記，匯入取消');return;}
+      if(!incoming.notes.length){toast('ファイル内にノートが見つからないため、読み込みを中止しました');return;}
       var before=state.data.notes.length;
       var merged=mergeSnapshots(state.data,incoming);
-      if(!window.confirm('匯入 '+incoming.notes.length+' 則筆記（合併，不覆蓋）？\n'+
-        '目前 '+before+' 則，合併後 '+merged.notes.length+' 則。'))return;
+      if(!window.confirm(incoming.notes.length+' 件のノートを読み込みますか？（統合され、上書きされません）\n'+
+        '現在 '+before+' 件、統合後は '+merged.notes.length+' 件になります。'))return;
       state.data=merged;saveLocal();render();scheduleSync();
-      toast('匯入完成，現在 '+merged.notes.length+' 則');
-    }).catch(function(){toast('匯入失敗，檔案讀不進來');});
+      toast('読み込みが完了しました。現在 '+merged.notes.length+' 件です');
+    }).catch(function(){toast('読み込みに失敗しました。ファイルを読み込めませんでした');});
   }
 
   /* ---------- events ---------- */
@@ -788,7 +788,7 @@
       $(id).addEventListener('change',saveDraft);
     });
     $('saveBtn').addEventListener('click',saveNote);
-    $('cancelEditBtn').addEventListener('click',function(){resetEditor();toast('已取消編輯');});
+    $('cancelEditBtn').addEventListener('click',function(){resetEditor();toast('編集をキャンセルしました');});
     $('attachBtn').addEventListener('click',function(){$('fileInput').click();});
     $('fileInput').addEventListener('change',function(e){
       addFiles(e.target.files);e.target.value='';});
@@ -847,15 +847,15 @@
       var entered=$('syncTokenInput').value.trim();
       if(entered){syncConfig={token:entered};saveSyncConfig();$('syncTokenInput').value='';}
       if(!syncConfig.token){
-        setSyncStatus('先貼上 token 再按同步','error');$('syncTokenInput').focus();return;}
+        setSyncStatus('先に token を貼ってから同期してください','error');$('syncTokenInput').focus();return;}
       syncNow(true).then(function(ok){
         if(ok)$('syncSheet').classList.remove('open');});
     });
     $('syncClearBtn').addEventListener('click',function(){
       syncConfig={cleared:true};saveSyncConfig();
       $('syncTokenInput').value='';
-      setSyncStatus('未設定（token 已清除）');
-      toast('已清除這台裝置的 token');
+      setSyncStatus('未設定（token を削除しました）');
+      toast('このデバイスの token を削除しました');
     });
     $('exportBackupBtn').addEventListener('click',exportBackup);
     $('importBackupBtn').addEventListener('click',function(){$('backupInput').click();});
@@ -869,7 +869,7 @@
     syncReady=true;
     if(syncConfig.token){
       setSyncStatus(syncConfig.lastSyncAt?
-        '同期済み '+syncTimeLabel(syncConfig.lastSyncAt):'已設定，自動同步中…',
+        '同期済み '+syncTimeLabel(syncConfig.lastSyncAt):'設定済み、自動同期中…',
         syncConfig.lastSyncAt?'ok':'');
       syncNow(false);
     }else setSyncStatus('未設定');
