@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="筆記">
+<meta name="theme-color" content="#ffffff">
+<title>筆記 — 日々の記録</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='white'/%3E%3Crect x='8' y='8' width='84' height='84' fill='none' stroke='%23111' stroke-width='4'/%3E%3Ctext x='50' y='68' font-size='52' text-anchor='middle' font-family='serif'%3E筆%3C/text%3E%3C/svg%3E">
+<style>
+  :root{
+    --ink:#1a1a18; --muted:#8a8a84; --faint:#b5b5ae;
+    --line:#e3e3de; --line-dark:#cfcfc8; --bg:#fff; --side:#fafaf8;
+    --serif:"Noto Serif TC","Songti TC","PMingLiU","Hiragino Mincho ProN","Yu Mincho",serif;
+    --sans:-apple-system,BlinkMacSystemFont,"PingFang TC","Hiragino Sans","Microsoft JhengHei",sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{font-family:var(--serif);color:var(--ink);background:var(--bg);font-size:16px;line-height:1.7}
+  button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit}
+  input,textarea{font-family:inherit;color:inherit}
+  .layout{display:flex;min-height:100dvh}
+  aside{width:196px;flex:0 0 196px;border-right:1px solid var(--line);background:var(--side);
+    padding:26px 18px 20px;display:flex;flex-direction:column;position:sticky;top:0;height:100dvh}
+  aside h1{font-size:26px;font-weight:700;letter-spacing:.08em;line-height:1.2}
+  aside .sub{font-size:12px;color:var(--muted);margin:8px 0 22px;letter-spacing:.04em}
+  .new-btn{display:flex;align-items:center;gap:10px;border:1px solid var(--line-dark);background:#fff;
+    padding:11px 14px;font-size:14px;width:100%;text-align:left}
+  .new-btn:hover{border-color:var(--ink)}
+  .new-btn .plus{font-size:17px;line-height:1}
+  .side-label{font-size:11px;color:var(--faint);letter-spacing:.14em;margin:26px 2px 8px;font-family:var(--sans)}
+  .side-item{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:7px 8px;font-size:14px;color:#44443f}
+  .side-item:hover{background:#f0f0ec}
+  .side-item.active{background:#ecece7;color:var(--ink);font-weight:600}
+  .side-item .count{margin-left:auto;font-size:12px;color:var(--muted);font-family:var(--sans)}
+  .side-item .ico{width:16px;text-align:center;font-size:13px;color:var(--muted)}
+  .date-index{overflow-y:auto;flex:1;min-height:60px;margin:0 -4px;padding:0 4px;
+    scrollbar-width:thin;scrollbar-color:#c9c9c2 transparent}
+  .date-index .side-item{font-size:13px;padding:5px 8px;font-family:var(--sans);letter-spacing:.02em}
+  .side-foot{border-top:1px solid var(--line);padding-top:14px;margin-top:14px;font-size:12px;color:var(--muted);line-height:1.8}
+  .side-foot b{color:#55554f;font-weight:600}
+  main{flex:1;min-width:0;padding:26px 44px 90px;max-width:960px;margin:0 auto;width:100%}
+  .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;
+    font-family:var(--sans);font-size:11px;letter-spacing:.22em;color:var(--muted);text-transform:uppercase}
+  .topbar .right{display:flex;align-items:center;gap:16px;letter-spacing:.1em}
+  .sync-mini{font-family:var(--sans);font-size:11px;letter-spacing:.08em;color:var(--muted);
+    border:1px solid var(--line);padding:3px 9px;border-radius:99px;background:#fff}
+  .sync-mini.ok{color:#3d7a44;border-color:#cfe0d1}
+  .sync-mini.error{color:#b3402e;border-color:#eccfc9}
+  .today-line{margin-top:34px;font-size:13px;color:#55554f;font-family:var(--sans);letter-spacing:.03em}
+  .intro{font-size:15px;margin-top:4px}
+  .editor{border:1px solid var(--line-dark);margin-top:22px;background:#fff}
+  .editor.dragover{border-color:var(--ink);outline:2px dashed var(--faint);outline-offset:-6px}
+  .editor-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 0}
+  .editor-head .label{font-size:12px;color:var(--muted);font-family:var(--sans);letter-spacing:.1em}
+  .editor-head input[type=date]{border:1px solid var(--line);padding:5px 8px;font-size:13px;
+    font-family:var(--sans);background:#fff;color:var(--ink)}
+  .title-input{width:100%;border:none;outline:none;font-size:21px;font-weight:600;
+    padding:18px 18px 4px;background:transparent}
+  .title-input::placeholder{color:var(--faint);font-weight:400}
+  .body-input{width:100%;border:none;outline:none;resize:vertical;min-height:150px;
+    font-size:16px;line-height:1.85;padding:10px 18px 16px;background:transparent}
+  .body-input::placeholder{color:var(--faint)}
+  .editor-images{display:flex;flex-wrap:wrap;gap:10px;padding:0 18px}
+  .editor-images:empty{display:none}
+  .thumb{position:relative;width:104px;height:104px;border:1px solid var(--line)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .thumb button{position:absolute;top:4px;right:4px;width:22px;height:22px;border-radius:50%;
+    background:rgba(20,20,18,.72);color:#fff;font-size:13px;line-height:1}
+  .editor-foot{display:flex;align-items:center;gap:18px;flex-wrap:wrap;
+    border-top:1px solid var(--line);padding:13px 18px;margin-top:8px}
+  .attach-btn{display:flex;align-items:center;gap:8px;font-size:14px;color:#44443f}
+  .attach-btn:hover{color:var(--ink)}
+  .also-pdf{display:flex;align-items:center;gap:7px;font-size:14px;color:#44443f;cursor:pointer;margin-left:auto}
+  .also-pdf input{width:16px;height:16px;accent-color:var(--ink)}
+  .save-btn{background:#e9e9e4;border:1px solid var(--line-dark);padding:10px 22px;font-size:15px}
+  .save-btn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .cancel-btn{font-size:14px;color:var(--muted);text-decoration:underline;text-underline-offset:3px;display:none}
+  .draft-hint{font-size:12px;color:var(--faint);padding:0 18px 14px;font-family:var(--sans)}
+  .list-head{display:flex;align-items:baseline;gap:14px;margin-top:52px}
+  .list-head h2{font-size:24px;font-weight:700;letter-spacing:.06em}
+  .list-head .total{font-size:13px;color:var(--muted);font-family:var(--sans)}
+  .pdf-btn{margin-left:auto;border:1px solid var(--line-dark);padding:8px 16px;font-size:14px;background:#fff;display:flex;gap:8px;align-items:center}
+  .pdf-btn:hover{border-color:var(--ink)}
+  .select-bar{display:none;align-items:center;gap:14px;margin-top:14px;font-size:14px;flex-wrap:wrap}
+  .select-bar.open{display:flex}
+  .select-bar button{border:1px solid var(--line-dark);padding:7px 14px;background:#fff}
+  .select-bar button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .select-bar .sel-count{color:var(--muted);font-family:var(--sans);font-size:13px}
+  .search-row{display:flex;gap:14px;margin-top:18px}
+  .search-box{flex:1;display:flex;align-items:center;gap:10px;border:1px solid var(--line-dark);padding:0 14px;background:#fff}
+  .search-box span{color:var(--faint);font-size:15px}
+  .search-box input{flex:1;border:none;outline:none;font-size:15px;padding:12px 0;background:transparent;min-width:0}
+  .search-box input::placeholder{color:var(--faint)}
+  .date-filter{border:1px solid var(--line-dark);padding:0 12px;font-size:14px;font-family:var(--sans);background:#fff;color:var(--ink)}
+  .filter-note{display:none;margin-top:12px;font-size:13px;color:var(--muted);font-family:var(--sans)}
+  .filter-note button{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
+  .filter-note.show{display:block}
+  .note{display:flex;gap:26px;padding:34px 0 30px;border-bottom:1px solid var(--line)}
+  .note .when{flex:0 0 86px;padding-top:2px}
+  .note .when .md{font-size:24px;font-weight:600;letter-spacing:.02em;line-height:1.25}
+  .note .when .wd{font-size:11px;color:var(--muted);font-family:var(--sans);margin-top:3px;letter-spacing:.05em}
+  .note .content{flex:1;min-width:0}
+  .note h3{font-size:19px;font-weight:700;line-height:1.55;margin-bottom:12px;word-break:break-word}
+  .note .body{font-size:15.5px;line-height:1.95;white-space:pre-wrap;word-break:break-word;color:#2c2c28}
+  .note .imgs{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+  .note .imgs img{max-width:min(320px,100%);max-height:320px;border:1px solid var(--line);cursor:zoom-in}
+  .note .actions{flex:0 0 auto;display:flex;gap:4px;align-items:flex-start}
+  .note .actions button{width:34px;height:34px;font-size:16px;color:#55554f;border-radius:50%}
+  .note .actions button:hover{background:#f0f0ec;color:var(--ink)}
+  .note .pick{display:none;padding-top:6px}
+  body.selecting .note .pick{display:block}
+  .note .pick input{width:19px;height:19px;accent-color:var(--ink)}
+  .empty{padding:70px 0;text-align:center;color:var(--faint);font-size:15px;line-height:2}
+  .sheet-back{position:fixed;inset:0;background:rgba(25,25,22,.38);display:none;z-index:50;
+    align-items:flex-end;justify-content:center}
+  .sheet-back.open{display:flex}
+  .sheet{background:#fff;width:min(520px,100%);max-height:88dvh;overflow-y:auto;padding:26px 26px 34px;
+    border-radius:18px 18px 0 0}
+  @media(min-width:640px){.sheet-back{align-items:center}.sheet{border-radius:14px}}
+  .sheet h3{font-size:19px;margin-bottom:8px}
+  .sheet p{font-size:13.5px;color:#55554f;line-height:1.85;font-family:var(--sans)}
+  .sheet .status{font-family:var(--sans);font-size:13px;margin:14px 0;color:var(--muted)}
+  .sheet .status.ok{color:#3d7a44}.sheet .status.error{color:#b3402e}
+  .sheet input[type=password]{width:100%;border:1px solid var(--line-dark);padding:12px 14px;
+    font-size:14px;font-family:var(--sans);outline:none;margin-bottom:12px}
+  .sheet .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+  .sheet .row button{border:1px solid var(--line-dark);padding:10px 18px;font-size:14px;background:#fff}
+  .sheet .row button.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .sheet .row button.danger{color:#b3402e}
+  .sheet hr{border:none;border-top:1px solid var(--line);margin:22px 0}
+  .toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(16px);
+    background:var(--ink);color:#fff;font-family:var(--sans);font-size:13.5px;padding:11px 20px;border-radius:99px;
+    opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%)}
+  @media(max-width:760px){
+    .layout{flex-direction:column}
+    aside{width:100%;flex:none;height:auto;position:static;border-right:none;border-bottom:1px solid var(--line);
+      padding:20px 18px 14px}
+    aside h1{font-size:22px}
+    aside .sub{margin-bottom:14px}
+    .side-label{display:none}
+    .side-nav{display:flex;gap:8px;margin-top:14px}
+    .side-nav .side-item{width:auto;border:1px solid var(--line);padding:6px 12px;background:#fff}
+    .side-nav .side-item .count{margin-left:4px}
+    .date-index{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:12px 0 2px;flex:none}
+    .date-index .side-item{width:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;padding:5px 10px}
+    .side-foot{display:none}
+    main{padding:20px 18px 80px}
+    .note{gap:16px}
+    .note .when{flex-basis:58px}
+    .note .when .md{font-size:19px}
+    .search-row{flex-direction:column;gap:10px}
+    .date-filter{padding:11px 12px}
+    .also-pdf{margin-left:0}
+    .save-btn{margin-left:auto}
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <h1>筆記</h1>
+    <div class="sub">日常記錄・按日整理</div>
+    <button class="new-btn" id="newBtn" type="button"><span class="plus">＋</span>寫一則筆記</button>
+    <div class="side-label">我的筆記</div>
+    <nav class="side-nav">
+      <button class="side-item active" id="navAll" type="button"><span class="ico">▤</span>所有記錄<span class="count" id="navAllCount">0</span></button>
+      <button class="side-item" id="navToday" type="button"><span class="ico">▦</span>今天<span class="count" id="navTodayCount"></span></button>
+    </nav>
+    <div class="side-label">日期索引</div>
+    <div class="date-index" id="dateIndex"></div>
+    <div class="side-foot"><b>你的私人筆記本</b><br>跨裝置同步，持續記錄</div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <span>Notebook / 日々の記録</span>
+      <span class="right"><span>私人空間</span><button class="sync-mini" id="syncMini" type="button">sync</button></span>
+    </div>
+    <div class="today-line" id="todayLine"></div>
+    <div class="intro">文字、照片與想法，依日期收存。需要時，整理成一份 PDF。</div>
+    <section class="editor" id="editor">
+      <div class="editor-head">
+        <span class="label" id="editorLabel">新增記錄</span>
+        <input type="date" id="noteDate" aria-label="筆記日期">
+      </div>
+      <input class="title-input" id="noteTitle" type="text" placeholder="給這一頁一個標題（可留空）" autocomplete="off">
+      <textarea class="body-input" id="noteBody" placeholder="貼上文字、拖入圖片，或從這裡開始寫……"></textarea>
+      <div class="editor-images" id="editorImages"></div>
+      <div class="editor-foot">
+        <button class="attach-btn" id="attachBtn" type="button">▧ 加入圖片／文字檔</button>
+        <input type="file" id="fileInput" accept="image/*,.txt,.md,text/plain" multiple hidden>
+        <button class="cancel-btn" id="cancelEditBtn" type="button">取消編輯</button>
+        <label class="also-pdf"><input type="checkbox" id="alsoPdf">同時匯出 PDF</label>
+        <button class="save-btn" id="saveBtn" type="button">收進筆記本 ↗</button>
+      </div>
+      <div class="draft-hint">文字草稿暫存在此裝置，按「收進筆記本」後就存上雲端</div>
+    </section>
+    <div class="list-head">
+      <h2>所有筆記</h2>
+      <span class="total" id="totalLabel">0 則記錄</span>
+      <button class="pdf-btn" id="selectPdfBtn" type="button">⇩ 選擇匯出 PDF</button>
+    </div>
+    <div class="select-bar" id="selectBar">
+      <button id="selectAllBtn" type="button">全選目前列表</button>
+      <button class="primary" id="exportSelectedBtn" type="button">匯出已選</button>
+      <button id="cancelSelectBtn" type="button">取消</button>
+      <span class="sel-count" id="selCount"></span>
+    </div>
+    <div class="search-row">
+      <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="尋找筆記裡的字句…"></label>
+      <input class="date-filter" id="dateFilter" type="date" aria-label="依日期篩選">
+    </div>
+    <div class="filter-note" id="filterNote"></div>
+    <div id="noteList"></div>
+  </main>
+</div>
+<div class="sheet-back" id="syncSheet">
+  <div class="sheet" role="dialog" aria-label="跨裝置同步">
+    <h3>跨裝置同步</h3>
+    <p>筆記存在私人 repo <b>a-note-data</b> 的 <b>jp-notebook.json</b>，和 A.note、JP VOCAB 分開。
+    每一台裝置貼一次相同的 token 就好，之後打開 app、改完筆記都會自動同步。token 只存在這台裝置，不會上傳到公開 repo。</p>
+    <div class="status" id="syncStatus">未設定</div>
+    <input type="password" id="syncTokenInput" placeholder="貼上和 A.note 相同的 token" autocomplete="off">
+    <div class="row">
+      <button class="primary" id="syncNowBtn" type="button">儲存並同步</button>
+      <button id="syncCloseBtn" type="button">關閉</button>
+      <button class="danger" id="syncClearBtn" type="button" style="display:none">清除 token</button>
+    </div>
+    <hr>
+    <h3>備份</h3>
+    <p>匯出 JSON 備份，或把舊 app 匯出的 JSON 匯入（合併，不會覆蓋現有筆記）。</p>
+    <div class="row" style="margin-top:14px">
+      <button id="exportBackupBtn" type="button">匯出備份 JSON</button>
+      <button id="importBackupBtn" type="button">匯入備份 JSON</button>
+      <input type="file" id="backupInput" accept=".json,application/json" hidden>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+(function(){
+  'use strict';
+  var DATA_KEY='jp_notebook_data_v1';
+  var DRAFT_KEY='jp_notebook_draft_v1';
+  var SYNC_KEY='jp_notebook_sync_v1';
+  var SYNC_TARGET={owner:'surelybutslowly12-oss',repo:'a-note-data',branch:'main',path:'jp-notebook.json'};
+  var MAX_IMAGES=12;
+
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function pad(n){return String(n).padStart(2,'0');}
+  function todayStr(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+  function uid(){return 'n-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);}
+  function hashId(str){var h1=5381,h2=52711;for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);
+    h1=((h1<<5)+h1+c)>>>0;h2=((h2<<5)+h2+c)>>>0;}
+    return 'imp-'+h1.toString(36)+h2.toString(36);}
+  var WEEK=['星期日','星期一','星期二','星期三','星期四','星期五','星期六'];
+  function parseDate(s){var p=String(s||'').split('-');if(p.length!==3)return null;
+    var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?null:d;}
+  function dateLabel(s){var d=parseDate(s);if(!d)return s||'';
+    return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日'+WEEK[d.getDay()];}
+
+  var toastTimer=null;
+  function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');
+    clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},3200);}
+
+  /* ---------- data ---------- */
+  function normalizeNote(n){
+    if(!n||typeof n!=='object')return null;
+    var body=String(n.body!=null?n.body:(n.content!=null?n.content:(n.text||'')));
+    var title=String(n.title||'');
+    var date=String(n.date||n.createdDate||'').slice(0,10);
+    if(!parseDate(date)){
+      var c=n.createdAt?new Date(n.createdAt):null;
+      date=(c&&!isNaN(c))?c.getFullYear()+'-'+pad(c.getMonth()+1)+'-'+pad(c.getDate()):todayStr();
+    }
+    var images=Array.isArray(n.images)?n.images.filter(function(x){
+      return typeof x==='string'&&x.indexOf('data:image/')===0;}).slice(0,MAX_IMAGES):[];
+    if(!title.trim()&&!body.trim()&&!images.length)return null;
+    var now=new Date().toISOString();
+    return {
+      id:String(n.id||hashId(date+'\n'+title+'\n'+body)),
+      date:date,title:title,body:body,images:images,
+      createdAt:String(n.createdAt||now),
+      updatedAt:String(n.updatedAt||n.createdAt||now)
+    };
+  }
+  function normalizeSnapshot(raw){
+    var notes=[],deleted={};
+    if(Array.isArray(raw)){notes=raw;}
+    else if(raw&&typeof raw==='object'){
+      notes=raw.notes||raw.records||raw.items||[];
+      if(raw.deleted&&typeof raw.deleted==='object'&&!Array.isArray(raw.deleted))deleted=raw.deleted;
+      if(Array.isArray(raw.tombstones))raw.tombstones.forEach(function(t){
+        if(t&&t.id)deleted[t.id]=String(t.deletedAt||t.updatedAt||new Date().toISOString());});
+    }
+    var out={version:1,notes:[],deleted:{}};
+    var seen={};
+    (Array.isArray(notes)?notes:[]).forEach(function(n){
+      var nn=normalizeNote(n);if(!nn)return;
+      if(seen[nn.id]){nn=pickNewer(seen[nn.id],nn);}
+      seen[nn.id]=nn;
+    });
+    Object.keys(deleted).forEach(function(id){out.deleted[id]=String(deleted[id]);});
+    Object.keys(seen).forEach(function(id){
+      var note=seen[id],del=out.deleted[id];
+      if(del&&del>=note.updatedAt)return;
+      if(del)delete out.deleted[id];
+      out.notes.push(note);
+    });
+    out.notes.sort(sortNotes);
+    return out;
+  }
+  function sortNotes(a,b){
+    if(a.date!==b.date)return a.date<b.date?1:-1;
+    if(a.createdAt!==b.createdAt)return a.createdAt<b.createdAt?1:-1;
+    return a.id<b.id?1:-1;
+  }
+  function pickNewer(a,b){
+    if(a.updatedAt!==b.updatedAt)return a.updatedAt>b.updatedAt?a:b;
+    // Same stamp: keep the copy that carries more, never drop a filled field
+    // for an empty one from an older snapshot.
+    var score=function(n){return (n.title?1:0)+(n.body?n.body.length:0)+n.images.length*100;};
+    var win=score(a)>=score(b)?a:b, lose=win===a?b:a;
+    var merged=Object.assign({},win);
+    if(!merged.title&&lose.title)merged.title=lose.title;
+    if(!merged.body&&lose.body)merged.body=lose.body;
+    if(!merged.images.length&&lose.images.length)merged.images=lose.images;
+    if(lose.createdAt<merged.createdAt)merged.createdAt=lose.createdAt;
+    return merged;
+  }
+  function mergeSnapshots(a,b){
+    var byId={},deleted={};
+    [a,b].forEach(function(s){
+      (s.notes||[]).forEach(function(n){
+        byId[n.id]=byId[n.id]?pickNewer(byId[n.id],n):n;});
+      Object.keys(s.deleted||{}).forEach(function(id){
+        if(!deleted[id]||s.deleted[id]>deleted[id])deleted[id]=s.deleted[id];});
+    });
+    // Collapse exact duplicates that arrived under different ids (same note
+    // imported on two devices before first sync).
+    var byContent={};
+    Object.keys(byId).forEach(function(id){
+      var n=byId[id],key=n.date+'\n'+n.title+'\n'+n.body+'\n'+n.images.length;
+      if(byContent[key]){
+        var keep=pickNewer(byContent[key],n),drop=keep===n?byContent[key]:n;
+        byContent[key]=keep;delete byId[drop.id];
+        if(!deleted[drop.id])deleted[drop.id]=keep.updatedAt;
+      }else byContent[key]=n;
+    });
+    var out={version:1,notes:[],deleted:deleted};
+    Object.keys(byId).forEach(function(id){
+      var note=byId[id],del=deleted[id];
+      if(del&&del>=note.updatedAt)return;
+      if(del)delete out.deleted[id];
+      out.notes.push(note);
+    });
+    out.notes.sort(sortNotes);
+    return out;
+  }
+  function canonical(s){
+    var n=normalizeSnapshot(s);
+    return JSON.stringify({notes:n.notes,deleted:n.deleted});
+  }
+
+  var state={data:{version:1,notes:[],deleted:{}},filterDate:'',search:'',
+    editingId:null,editorImages:[],selecting:false,selected:{}};
+  try{
+    var raw=localStorage.getItem(DATA_KEY);
+    if(raw)state.data=normalizeSnapshot(JSON.parse(raw));
+  }catch(e){/* corrupt local copy: start empty, sync can refill */}
+  function saveLocal(){
+    try{localStorage.setItem(DATA_KEY,JSON.stringify(state.data));return true;}
+    catch(e){toast('這台裝置空間不足，先匯出備份或同步');return false;}
+  }
+
+  /* ---------- rendering ---------- */
+  function visibleNotes(){
+    var q=state.search.trim().toLowerCase();
+    return state.data.notes.filter(function(n){
+      if(state.filterDate&&n.date!==state.filterDate)return false;
+      if(q&&(n.title+'\n'+n.body).toLowerCase().indexOf(q)<0)return false;
+      return true;
+    });
+  }
+  function renderSidebar(){
+    var notes=state.data.notes,today=todayStr(),counts={},todayCount=0;
+    notes.forEach(function(n){counts[n.date]=(counts[n.date]||0)+1;
+      if(n.date===today)todayCount++;});
+    $('navAllCount').textContent=notes.length;
+    $('navTodayCount').textContent=todayCount||'';
+    $('navAll').classList.toggle('active',!state.filterDate);
+    $('navToday').classList.toggle('active',state.filterDate===today);
+    $('dateIndex').innerHTML=Object.keys(counts).sort().reverse().map(function(d){
+      return '<button type="button" class="side-item'+(state.filterDate===d?' active':'')+
+        '" data-date="'+esc(d)+'">'+esc(d.replace(/-/g,' / '))+
+        '<span class="count">'+counts[d]+'</span></button>';
+    }).join('');
+  }
+  function renderList(){
+    var list=visibleNotes();
+    $('totalLabel').textContent=state.data.notes.length+' 則記錄'+
+      ((state.filterDate||state.search)?'（顯示 '+list.length+' 則）':'');
+    var note=$('filterNote');
+    if(state.filterDate||state.search){
+      note.className='filter-note show';
+      note.innerHTML='篩選中'+(state.filterDate?'：'+esc(dateLabel(state.filterDate)):'')+
+        (state.search?'　「'+esc(state.search)+'」':'')+
+        '　<button type="button" id="clearFilterBtn">清除篩選</button>';
+      $('clearFilterBtn').addEventListener('click',clearFilters);
+    }else{note.className='filter-note';note.innerHTML='';}
+    if(!list.length){
+      $('noteList').innerHTML='<div class="empty">'+
+        (state.data.notes.length?'找不到符合的筆記。':'還沒有筆記。<br>在上面寫下第一則日文吧。')+'</div>';
+    }else{
+      $('noteList').innerHTML=list.map(function(n){
+        var d=parseDate(n.date);
+        var md=d?pad(d.getMonth()+1)+' / '+pad(d.getDate()):n.date;
+        var wd=d?WEEK[d.getDay()]+'・'+d.getFullYear():'';
+        var title=n.title.trim()||(n.body.trim().split('\n')[0]||'（圖片）');
+        var showBody=n.title.trim()?n.body:n.body;
+        return '<article class="note" data-id="'+esc(n.id)+'">'+
+          '<label class="pick"><input type="checkbox" class="pick-box" data-id="'+esc(n.id)+'"'+
+            (state.selected[n.id]?' checked':'')+'></label>'+
+          '<div class="when"><div class="md">'+esc(md)+'</div><div class="wd">'+esc(wd)+'</div></div>'+
+          '<div class="content"><h3>'+esc(title)+'</h3>'+
+          (showBody.trim()?'<div class="body">'+esc(showBody)+'</div>':'')+
+          (n.images.length?'<div class="imgs">'+n.images.map(function(src){
+            return '<img src="'+src+'" alt="">';}).join('')+'</div>':'')+
+          '</div>'+
+          '<div class="actions">'+
+            '<button type="button" data-act="edit" title="編輯">✎</button>'+
+            '<button type="button" data-act="pdf" title="匯出 PDF">⇩</button>'+
+            '<button type="button" data-act="del" title="刪除">🗑</button>'+
+          '</div></article>';
+      }).join('');
+    }
+    updateSelCount();
+  }
+  function render(){renderSidebar();renderList();}
+  function clearFilters(){
+    state.filterDate='';state.search='';
+    $('searchInput').value='';$('dateFilter').value='';render();
+  }
+  function setFilterDate(d){
+    state.filterDate=d;$('dateFilter').value=d;render();
+  }
+
+  /* ---------- editor ---------- */
+  function renderEditorImages(){
+    $('editorImages').innerHTML=state.editorImages.map(function(src,i){
+      return '<div class="thumb"><img src="'+src+'" alt="">'+
+        '<button type="button" data-remove-img="'+i+'" title="移除圖片">×</button></div>';
+    }).join('');
+  }
+  function saveDraft(){
+    if(state.editingId)return;
+    try{localStorage.setItem(DRAFT_KEY,JSON.stringify({
+      date:$('noteDate').value,title:$('noteTitle').value,body:$('noteBody').value,
+      alsoPdf:$('alsoPdf').checked}));}catch(e){}
+  }
+  function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(e){}}
+  function resetEditor(keepDate){
+    state.editingId=null;state.editorImages=[];
+    $('editorLabel').textContent='新增記錄';
+    $('saveBtn').textContent='收進筆記本 ↗';
+    $('cancelEditBtn').style.display='none';
+    $('noteTitle').value='';$('noteBody').value='';$('alsoPdf').checked=false;
+    if(!keepDate)$('noteDate').value=todayStr();
+    renderEditorImages();clearDraft();
+  }
+  function startEdit(note){
+    state.editingId=note.id;state.editorImages=note.images.slice();
+    $('editorLabel').textContent='編輯記錄';
+    $('saveBtn').textContent='儲存修改 ↗';
+    $('cancelEditBtn').style.display='inline';
+    $('noteDate').value=note.date;$('noteTitle').value=note.title;
+    $('noteBody').value=note.body;$('alsoPdf').checked=false;
+    renderEditorImages();
+    $('editor').scrollIntoView({behavior:'smooth',block:'start'});
+    $('noteBody').focus();
+  }
+  function saveNote(){
+    var title=$('noteTitle').value.trim(),body=$('noteBody').value;
+    if(!title&&!body.trim()&&!state.editorImages.length){
+      toast('先寫一點內容再收進筆記本');$('noteBody').focus();return;
+    }
+    var date=$('noteDate').value||todayStr(),now=new Date().toISOString(),saved;
+    if(state.editingId){
+      var idx=state.data.notes.findIndex(function(n){return n.id===state.editingId;});
+      if(idx<0){toast('這則筆記已不存在');resetEditor();render();return;}
+      saved=Object.assign({},state.data.notes[idx],
+        {date:date,title:title,body:body,images:state.editorImages.slice(),updatedAt:now});
+      state.data.notes[idx]=saved;
+    }else{
+      saved={id:uid(),date:date,title:title,body:body,
+        images:state.editorImages.slice(),createdAt:now,updatedAt:now};
+      state.data.notes.push(saved);
+    }
+    state.data.notes.sort(sortNotes);
+    if(!saveLocal())return;
+    var alsoPdf=$('alsoPdf').checked;
+    resetEditor(true);$('noteDate').value=todayStr();
+    render();scheduleSync();
+    toast('已收進筆記本');
+    if(alsoPdf)exportPdf([saved]);
+  }
+  function deleteNote(note){
+    if(!window.confirm('刪除這則筆記？\n'+(note.title||note.body.slice(0,40))))return;
+    state.data.notes=state.data.notes.filter(function(n){return n.id!==note.id;});
+    state.data.deleted[note.id]=new Date().toISOString();
+    delete state.selected[note.id];
+    if(state.editingId===note.id)resetEditor();
+    saveLocal();render();scheduleSync();toast('已刪除');
+  }
+
+  function compressImage(file){
+    return new Promise(function(resolve,reject){
+      var url=URL.createObjectURL(file),img=new Image();
+      img.onload=function(){
+        URL.revokeObjectURL(url);
+        var scale=Math.min(1,1280/Math.max(img.width,img.height));
+        var canvas=document.createElement('canvas');
+        canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);
+        canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+        resolve(canvas.toDataURL('image/jpeg',0.82));
+      };
+      img.onerror=function(){URL.revokeObjectURL(url);reject(new Error('image'));};
+      img.src=url;
+    });
+  }
+  function addFiles(files){
+    var list=Array.prototype.slice.call(files||[]);
+    list.forEach(function(file){
+      if(file.type.indexOf('image/')===0){
+        if(state.editorImages.length>=MAX_IMAGES){toast('一則最多 '+MAX_IMAGES+' 張圖片');return;}
+        compressImage(file).then(function(src){
+          if(state.editorImages.length<MAX_IMAGES){
+            state.editorImages.push(src);renderEditorImages();}
+        }).catch(function(){toast('這張圖片讀不進來');});
+      }else if(/\.txt$|\.md$/i.test(file.name)||file.type.indexOf('text/')===0){
+        file.text().then(function(text){
+          var cur=$('noteBody').value;
+          $('noteBody').value=cur+(cur&&!cur.endsWith('\n')?'\n':'')+text;
+          if(!$('noteTitle').value.trim())
+            $('noteTitle').value=file.name.replace(/\.(txt|md)$/i,'');
+          saveDraft();toast('已加入文字檔');
+        }).catch(function(){toast('這個文字檔讀不進來');});
+      }else toast('只支援圖片和 .txt／.md 文字檔');
+    });
+  }
+
+  /* ---------- PDF (print) ---------- */
+  function exportPdf(notes){
+    if(!notes.length){toast('先選要匯出的筆記');return;}
+    var sorted=notes.slice().sort(function(a,b){return -sortNotes(a,b);});
+    var title=sorted.length===1?(sorted[0].title||'筆記 '+sorted[0].date):'筆記 '+sorted.length+' 則';
+    var w=window.open('','_blank');
+    if(!w){toast('瀏覽器擋住了新視窗，允許彈出視窗後再匯出');return;}
+    var html='<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><title>'+esc(title)+'</title>'+
+      '<style>body{font-family:"Noto Serif TC","Songti TC","Hiragino Mincho ProN",serif;color:#1a1a18;'+
+      'max-width:720px;margin:40px auto;padding:0 24px;line-height:1.9}'+
+      '.head{font-size:11px;letter-spacing:.22em;color:#8a8a84;font-family:sans-serif;'+
+      'border-bottom:1px solid #ddd;padding-bottom:14px;margin-bottom:8px;text-transform:uppercase}'+
+      'article{padding:26px 0;border-bottom:1px solid #e3e3de;page-break-inside:avoid}'+
+      '.when{font-size:12px;color:#8a8a84;font-family:sans-serif}h2{font-size:20px;margin:6px 0 10px;line-height:1.55}'+
+      '.body{white-space:pre-wrap;font-size:15px}img{max-width:100%;margin-top:12px;border:1px solid #e3e3de}'+
+      '@media print{body{margin:0 auto}}</style></head><body>'+
+      '<div class="head">Notebook / 日々の記録</div>'+
+      sorted.map(function(n){
+        return '<article><div class="when">'+esc(dateLabel(n.date))+'</div>'+
+          (n.title.trim()?'<h2>'+esc(n.title)+'</h2>':'')+
+          (n.body.trim()?'<div class="body">'+esc(n.body)+'</div>':'')+
+          n.images.map(function(src){return '<img src="'+src+'">';}).join('')+'</article>';
+      }).join('')+
+      '<script>window.onload=function(){setTimeout(function(){window.print();},250);};<\/script>'+
+      '</body></html>';
+    w.document.open();w.document.write(html);w.document.close();
+  }
+
+  /* ---------- select mode ---------- */
+  function setSelecting(on){
+    state.selecting=on;document.body.classList.toggle('selecting',on);
+    $('selectBar').classList.toggle('open',on);
+    if(!on)state.selected={};
+    renderList();
+  }
+  function updateSelCount(){
+    var n=Object.keys(state.selected).filter(function(id){return state.selected[id];}).length;
+    $('selCount').textContent=n?('已選 '+n+' 則'):'';
+    $('exportSelectedBtn').textContent=n?('匯出已選（'+n+'）'):'匯出已選';
+  }
+
+  /* ---------- GitHub sync ---------- */
+  var syncConfig=loadSyncConfig(),syncInFlight=null,syncQueued=false,syncTimer=null,syncReady=false;
+  function readJsonKey(key){try{return JSON.parse(localStorage.getItem(key)||'null');}catch(e){return null;}}
+  function loadSyncConfig(){
+    var own=readJsonKey(SYNC_KEY);
+    if(own&&own.cleared)return {cleared:true};
+    if(own&&own.token)return own;
+    // Same github.io origin as her other apps: reuse a token already saved
+    // there so this notebook syncs without pasting again on that device.
+    var jp=readJsonKey('jp_vocab_sync_v1');
+    if(jp&&jp.token)return {token:jp.token};
+    var an=readJsonKey('a-note-sync-v1');
+    if(an&&an.token)return {token:an.token};
+    return {};
+  }
+  function saveSyncConfig(){try{localStorage.setItem(SYNC_KEY,JSON.stringify(syncConfig));}catch(e){}}
+  function syncTimeLabel(iso){var d=iso?new Date(iso):new Date();
+    return isNaN(d)?'':pad(d.getHours())+':'+pad(d.getMinutes());}
+  function setSyncStatus(text,kind){
+    var el=$('syncStatus');el.textContent=text;el.className='status'+(kind?' '+kind:'');
+    var m=String(text).match(/(\d{2}:\d{2})/);
+    $('syncMini').textContent=kind==='ok'?('sync ✓'+(m?' '+m[1]:'')):
+      kind==='error'?'sync !':(text==='同步中…'?'sync …':'sync');
+    $('syncMini').className='sync-mini'+(kind?' '+kind:'');
+    $('syncMini').title='跨裝置同步：'+text;
+    $('syncClearBtn').style.display=syncConfig.token?'inline-block':'none';
+    $('syncTokenInput').placeholder=syncConfig.token?'token 已保存（要換再貼新的）':'貼上和 A.note 相同的 token';
+  }
+  function b64EncodeUtf8(str){
+    var bytes=new TextEncoder().encode(str),bin='';
+    bytes.forEach(function(b){bin+=String.fromCharCode(b);});
+    return btoa(bin);
+  }
+  function b64DecodeUtf8(b64){
+    var bin=atob(String(b64).replace(/\s/g,'')),bytes=new Uint8Array(bin.length);
+    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+  function syncUrl(){return 'https://api.github.com/repos/'+SYNC_TARGET.owner+'/'+
+    SYNC_TARGET.repo+'/contents/'+SYNC_TARGET.path;}
+  function syncHeaders(accept){return {
+    Authorization:'Bearer '+syncConfig.token,
+    Accept:accept||'application/vnd.github+json',
+    'X-GitHub-Api-Version':'2022-11-28'};}
+  function fetchRemote(){
+    return fetch(syncUrl()+'?ref='+SYNC_TARGET.branch,
+      {headers:syncHeaders(),cache:'no-store'}).then(function(res){
+      if(res.status===404)return {snapshot:null,sha:null};
+      if(res.status===401)throw new Error('token 無效，請確認貼的是完整的 token');
+      if(res.status===403)throw new Error('token 權限不足，或 GitHub 次數限制（403）');
+      if(!res.ok)throw new Error('讀取同步檔案失敗（HTTP '+res.status+'）');
+      return res.json().then(function(meta){
+        var textPromise;
+        if(meta.content&&meta.encoding==='base64'){
+          textPromise=Promise.resolve(b64DecodeUtf8(meta.content));
+        }else if(meta.size>0){
+          // Contents API inlines only ~1 MB; larger files need the raw type.
+          textPromise=fetch(syncUrl()+'?ref='+SYNC_TARGET.branch,
+            {headers:syncHeaders('application/vnd.github.raw+json'),cache:'no-store'})
+            .then(function(r){
+              if(!r.ok)throw new Error('同步檔案讀不到，已停止同步（沒有覆蓋任何資料）');
+              return r.text();});
+        }else{
+          throw new Error('同步檔案是空的，已停止同步（沒有覆蓋任何資料）');
+        }
+        return textPromise.then(function(text){
+          if(!text.trim())throw new Error('同步檔案是空的，已停止同步（沒有覆蓋任何資料）');
+          var parsed;
+          try{parsed=JSON.parse(text);}
+          catch(e){throw new Error('同步檔案格式不正確，已停止同步（沒有覆蓋任何資料）');}
+          return {snapshot:normalizeSnapshot(parsed),sha:meta.sha||null};
+        });
+      });
+    });
+  }
+  function pushRemote(snapshot,sha){
+    var body={message:'jp-notebook sync '+new Date().toISOString(),
+      content:b64EncodeUtf8(JSON.stringify(snapshot,null,2)),branch:SYNC_TARGET.branch};
+    if(sha)body.sha=sha;
+    return fetch(syncUrl(),{method:'PUT',
+      headers:Object.assign({},syncHeaders(),{'Content-Type':'application/json'}),
+      body:JSON.stringify(body)}).then(function(res){
+      if(res.status===401)throw new Error('token 無效，請確認貼的是完整的 token');
+      if(res.status===403)throw new Error('token 權限不足，或 GitHub 次數限制（403）');
+      if(res.status===404)throw new Error('找不到私人 repo，或 token 沒有這個 repo 的權限');
+      if(res.status===409||res.status===422){
+        var err=new Error('conflict');err.code='conflict';throw err;}
+      if(!res.ok)throw new Error('上傳同步檔案失敗（HTTP '+res.status+'）');
+    });
+  }
+  function syncNow(manual){
+    if(!syncConfig.token){
+      if(manual)setSyncStatus('還沒貼 token','error');
+      return Promise.resolve(false);
+    }
+    if(syncInFlight){syncQueued=true;return syncInFlight;}
+    setSyncStatus('同步中…');
+    var attempt=function(left){
+      return fetchRemote().then(function(remote){
+        // Merge against local state as it is now, so an edit made while the
+        // fetch was in flight is not erased by the finishing sync.
+        var merged=mergeSnapshots(state.data,
+          remote.snapshot||{version:1,notes:[],deleted:{}});
+        var needPush=!remote.snapshot||canonical(merged)!==canonical(remote.snapshot);
+        var done=function(){
+          state.data=merged;saveLocal();render();
+          syncConfig.lastSyncAt=new Date().toISOString();saveSyncConfig();
+          setSyncStatus('同期済み '+syncTimeLabel(syncConfig.lastSyncAt),'ok');
+          if(manual)toast('同步完成');
+          return true;
+        };
+        if(!needPush)return done();
+        return pushRemote(merged,remote.sha).then(done,function(err){
+          if(err&&err.code==='conflict'&&left>0)return attempt(left-1);
+          throw err;
+        });
+      });
+    };
+    syncInFlight=attempt(1).catch(function(err){
+      var msg=(err&&err.name==='TypeError')?'連不上 GitHub，請確認網路':
+        ((err&&err.message)||'同步失敗');
+      setSyncStatus('同步失敗：'+msg,'error');
+      if(manual)toast('同步失敗：'+msg);
+      return false;
+    }).then(function(ok){
+      syncInFlight=null;
+      if(syncQueued){syncQueued=false;scheduleSync(300);}
+      return ok;
+    });
+    return syncInFlight;
+  }
+  function scheduleSync(delay){
+    if(!syncReady||!syncConfig.token)return;
+    clearTimeout(syncTimer);
+    syncTimer=setTimeout(function(){syncNow(false);},delay==null?1200:delay);
+  }
+
+  /* ---------- backup ---------- */
+  function exportBackup(){
+    var blob=new Blob([JSON.stringify(state.data,null,2)],{type:'application/json'});
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='jp-notebook-backup-'+todayStr()+'.json';
+    a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  }
+  function importBackup(file){
+    file.text().then(function(text){
+      var parsed;
+      try{parsed=JSON.parse(text);}
+      catch(e){toast('這個檔案不是 JSON，匯入取消');return;}
+      var incoming=normalizeSnapshot(parsed);
+      if(!incoming.notes.length){toast('檔案裡找不到筆記，匯入取消');return;}
+      var before=state.data.notes.length;
+      var merged=mergeSnapshots(state.data,incoming);
+      if(!window.confirm('匯入 '+incoming.notes.length+' 則筆記（合併，不覆蓋）？\n'+
+        '目前 '+before+' 則，合併後 '+merged.notes.length+' 則。'))return;
+      state.data=merged;saveLocal();render();scheduleSync();
+      toast('匯入完成，現在 '+merged.notes.length+' 則');
+    }).catch(function(){toast('匯入失敗，檔案讀不進來');});
+  }
+
+  /* ---------- events ---------- */
+  function init(){
+    $('todayLine').textContent=dateLabel(todayStr());
+    $('noteDate').value=todayStr();
+    // restore draft
+    var draft=readJsonKey(DRAFT_KEY);
+    if(draft&&(draft.title||draft.body)){
+      if(draft.date)$('noteDate').value=draft.date;
+      $('noteTitle').value=draft.title||'';
+      $('noteBody').value=draft.body||'';
+      $('alsoPdf').checked=!!draft.alsoPdf;
+    }
+    render();renderEditorImages();
+
+    $('newBtn').addEventListener('click',function(){
+      if(state.editingId)resetEditor();
+      $('editor').scrollIntoView({behavior:'smooth',block:'start'});
+      $('noteTitle').focus();
+    });
+    $('navAll').addEventListener('click',function(){setFilterDate('');});
+    $('navToday').addEventListener('click',function(){setFilterDate(todayStr());});
+    $('dateIndex').addEventListener('click',function(e){
+      var btn=e.target.closest('[data-date]');
+      if(btn)setFilterDate(state.filterDate===btn.dataset.date?'':btn.dataset.date);
+    });
+    ['noteDate','noteTitle','noteBody','alsoPdf'].forEach(function(id){
+      $(id).addEventListener('input',saveDraft);
+      $(id).addEventListener('change',saveDraft);
+    });
+    $('saveBtn').addEventListener('click',saveNote);
+    $('cancelEditBtn').addEventListener('click',function(){resetEditor();toast('已取消編輯');});
+    $('attachBtn').addEventListener('click',function(){$('fileInput').click();});
+    $('fileInput').addEventListener('change',function(e){
+      addFiles(e.target.files);e.target.value='';});
+    $('editorImages').addEventListener('click',function(e){
+      var btn=e.target.closest('[data-remove-img]');
+      if(btn){state.editorImages.splice(+btn.dataset.removeImg,1);renderEditorImages();}
+    });
+    var editor=$('editor');
+    ['dragenter','dragover'].forEach(function(ev){
+      editor.addEventListener(ev,function(e){e.preventDefault();editor.classList.add('dragover');});});
+    ['dragleave','drop'].forEach(function(ev){
+      editor.addEventListener(ev,function(e){e.preventDefault();editor.classList.remove('dragover');});});
+    editor.addEventListener('drop',function(e){
+      if(e.dataTransfer&&e.dataTransfer.files.length)addFiles(e.dataTransfer.files);});
+    editor.addEventListener('paste',function(e){
+      var files=e.clipboardData&&e.clipboardData.files;
+      if(files&&files.length){e.preventDefault();addFiles(files);}
+    });
+
+    $('searchInput').addEventListener('input',function(e){
+      state.search=e.target.value;renderList();renderSidebar();});
+    $('dateFilter').addEventListener('change',function(e){setFilterDate(e.target.value);});
+
+    $('noteList').addEventListener('click',function(e){
+      var pick=e.target.closest('.pick-box');
+      if(pick){state.selected[pick.dataset.id]=pick.checked;updateSelCount();return;}
+      var img=e.target.closest('.imgs img');
+      if(img){window.open(img.src,'_blank');return;}
+      var btn=e.target.closest('[data-act]');if(!btn)return;
+      var id=btn.closest('.note').dataset.id;
+      var note=state.data.notes.find(function(n){return n.id===id;});
+      if(!note)return;
+      if(btn.dataset.act==='edit')startEdit(note);
+      else if(btn.dataset.act==='pdf')exportPdf([note]);
+      else if(btn.dataset.act==='del')deleteNote(note);
+    });
+
+    $('selectPdfBtn').addEventListener('click',function(){setSelecting(!state.selecting);});
+    $('cancelSelectBtn').addEventListener('click',function(){setSelecting(false);});
+    $('selectAllBtn').addEventListener('click',function(){
+      visibleNotes().forEach(function(n){state.selected[n.id]=true;});renderList();});
+    $('exportSelectedBtn').addEventListener('click',function(){
+      var notes=state.data.notes.filter(function(n){return state.selected[n.id];});
+      exportPdf(notes);
+    });
+
+    $('syncMini').addEventListener('click',function(){
+      $('syncSheet').classList.add('open');
+      if(!syncConfig.token)setTimeout(function(){$('syncTokenInput').focus();},50);
+    });
+    $('syncCloseBtn').addEventListener('click',function(){
+      $('syncSheet').classList.remove('open');});
+    $('syncSheet').addEventListener('click',function(e){
+      if(e.target===$('syncSheet'))$('syncSheet').classList.remove('open');});
+    $('syncNowBtn').addEventListener('click',function(){
+      var entered=$('syncTokenInput').value.trim();
+      if(entered){syncConfig={token:entered};saveSyncConfig();$('syncTokenInput').value='';}
+      if(!syncConfig.token){
+        setSyncStatus('先貼上 token 再按同步','error');$('syncTokenInput').focus();return;}
+      syncNow(true).then(function(ok){
+        if(ok)$('syncSheet').classList.remove('open');});
+    });
+    $('syncClearBtn').addEventListener('click',function(){
+      syncConfig={cleared:true};saveSyncConfig();
+      $('syncTokenInput').value='';
+      setSyncStatus('未設定（token 已清除）');
+      toast('已清除這台裝置的 token');
+    });
+    $('exportBackupBtn').addEventListener('click',exportBackup);
+    $('importBackupBtn').addEventListener('click',function(){$('backupInput').click();});
+    $('backupInput').addEventListener('change',function(e){
+      if(e.target.files[0])importBackup(e.target.files[0]);e.target.value='';});
+
+    document.addEventListener('visibilitychange',function(){
+      if(document.visibilityState==='visible')scheduleSync(300);});
+    window.addEventListener('online',function(){scheduleSync(300);});
+
+    syncReady=true;
+    if(syncConfig.token){
+      setSyncStatus(syncConfig.lastSyncAt?
+        '同期済み '+syncTimeLabel(syncConfig.lastSyncAt):'已設定，自動同步中…',
+        syncConfig.lastSyncAt?'ok':'');
+      syncNow(false);
+    }else setSyncStatus('未設定');
+  }
+  init();
+})();
+</script>
+</body>
+</html>
