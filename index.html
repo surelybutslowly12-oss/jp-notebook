@@ -96,6 +96,8 @@
   .search-box span{color:var(--faint);font-size:15px}
   .search-box input{flex:1;border:none;outline:none;font-size:15px;padding:12px 0;background:transparent;min-width:0}
   .search-box input::placeholder{color:var(--faint)}
+  .date-filter-wrap{display:flex}
+  .date-filter-wrap>span{display:none}
   .date-filter{border:1px solid var(--line-dark);padding:0 12px;font-size:14px;font-family:var(--sans);background:#fff;color:var(--ink)}
   .filter-note{display:none;margin-top:12px;font-size:13px;color:var(--muted);font-family:var(--sans)}
   .filter-note button{text-decoration:underline;text-underline-offset:3px;color:var(--ink)}
@@ -140,24 +142,51 @@
   @media(max-width:760px){
     .layout{flex-direction:column}
     aside{width:100%;flex:none;height:auto;position:static;border-right:none;border-bottom:1px solid var(--line);
-      padding:20px 18px 14px}
-    aside h1{font-size:22px}
-    aside .sub{margin-bottom:14px}
+      padding:18px 16px 12px}
+    aside h1{font-size:21px}
+    aside .sub{margin:4px 0 12px;font-size:11.5px}
+    .new-btn{padding:9px 12px;font-size:13.5px}
     .side-label{display:none}
-    .side-nav{display:flex;gap:8px;margin-top:14px}
-    .side-nav .side-item{width:auto;border:1px solid var(--line);padding:6px 12px;background:#fff}
+    .side-nav{display:flex;gap:8px;margin-top:12px}
+    .side-nav .side-item{width:auto;border:1px solid var(--line);padding:6px 11px;background:#fff;font-size:13px;white-space:nowrap}
     .side-nav .side-item .count{margin-left:4px}
-    .date-index{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:12px 0 2px;flex:none}
-    .date-index .side-item{width:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;padding:5px 10px}
+    .date-index{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:10px 0 2px;flex:none}
+    .date-index .side-item{width:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;padding:5px 9px;font-size:12px}
     .side-foot{display:none}
-    main{padding:20px 18px 80px}
-    .note{gap:16px}
-    .note .when{flex-basis:58px}
-    .note .when .md{font-size:19px}
-    .search-row{flex-direction:column;gap:10px}
-    .date-filter{padding:11px 12px}
-    .also-pdf{margin-left:0}
-    .save-btn{margin-left:auto}
+    main{padding:16px 16px 70px}
+    .topbar{font-size:10px;letter-spacing:.14em;white-space:nowrap}
+    .topbar .right>span{display:none}
+    .sync-mini{white-space:nowrap;flex:0 0 auto}
+    .today-line{margin-top:22px;font-size:12px}
+    .intro{font-size:13.5px;line-height:1.75}
+    .editor{margin-top:16px}
+    .editor-head{padding:12px 14px 0}
+    .title-input{font-size:17px;padding:14px 14px 2px}
+    .body-input{font-size:15px;line-height:1.8;min-height:112px;padding:8px 14px 12px}
+    .editor-foot{gap:12px;padding:12px 14px}
+    .attach-btn{font-size:13.5px}
+    .also-pdf{margin-left:0;font-size:13.5px}
+    .save-btn{margin-left:auto;padding:9px 16px;font-size:14px;white-space:nowrap}
+    .draft-hint{padding:0 14px 12px;font-size:11px}
+    .list-head{margin-top:38px;gap:10px;flex-wrap:nowrap}
+    .list-head h2{font-size:20px;white-space:nowrap}
+    .list-head .total{font-size:11.5px;white-space:nowrap}
+    .pdf-btn{font-size:12.5px;padding:7px 11px;white-space:nowrap}
+    .search-row{flex-direction:column;gap:10px;margin-top:14px}
+    .search-box input{font-size:14px;padding:11px 0}
+    .date-filter-wrap{flex-direction:column;gap:5px}
+    .date-filter-wrap>span{display:block;font-size:11px;color:var(--muted);font-family:var(--sans);letter-spacing:.08em}
+    .date-filter{padding:11px 12px;min-height:44px;font-size:14px;width:100%}
+    .note{flex-wrap:wrap;gap:6px 12px;padding:24px 0 20px}
+    .note .when{order:1;flex:0 0 auto;display:flex;align-items:baseline;gap:9px;padding-top:4px}
+    .note .when .md{font-size:18px;white-space:nowrap}
+    .note .when .wd{font-size:11px;margin-top:0;white-space:nowrap}
+    .note .actions{order:2;margin-left:auto}
+    .note .actions button{width:32px;height:32px}
+    .note .pick{order:0}
+    .note .content{order:3;flex:1 1 100%}
+    .note h3{font-size:17px;margin-bottom:9px}
+    .note .body{font-size:15px;line-height:1.85}
   }
 </style>
 </head>
@@ -188,8 +217,8 @@
         <span class="label" id="editorLabel">新しい記録</span>
         <input type="date" id="noteDate" aria-label="ノートの日付">
       </div>
-      <input class="title-input" id="noteTitle" type="text" placeholder="このページにタイトルをつける（空欄でも可）" autocomplete="off">
-      <textarea class="body-input" id="noteBody" placeholder="文字を貼る、画像をドロップ、またはここから書く……"></textarea>
+      <input class="title-input" id="noteTitle" type="text" placeholder="タイトル（空欄でも可）" autocomplete="off">
+      <textarea class="body-input" id="noteBody" placeholder="ここから書く…（文字の貼り付け・画像のドロップも可）"></textarea>
       <div class="editor-images" id="editorImages"></div>
       <div class="editor-foot">
         <button class="attach-btn" id="attachBtn" type="button">▧ 画像／テキストファイルを追加</button>
@@ -203,7 +232,7 @@
     <div class="list-head">
       <h2>すべてのノート</h2>
       <span class="total" id="totalLabel">0 件の記録</span>
-      <button class="pdf-btn" id="selectPdfBtn" type="button">⇩ 選択して PDF に書き出す</button>
+      <button class="pdf-btn" id="selectPdfBtn" type="button">⇩ PDF に書き出す</button>
     </div>
     <div class="select-bar" id="selectBar">
       <button id="selectAllBtn" type="button">表示中をすべて選択</button>
@@ -213,7 +242,7 @@
     </div>
     <div class="search-row">
       <label class="search-box"><span>⌕</span><input id="searchInput" type="search" placeholder="ノートの中を検索…"></label>
-      <input class="date-filter" id="dateFilter" type="date" aria-label="日付で絞り込む">
+      <label class="date-filter-wrap"><span>日付で絞り込む</span><input class="date-filter" id="dateFilter" type="date" aria-label="日付で絞り込む"></label>
     </div>
     <div class="filter-note" id="filterNote"></div>
     <div id="noteList"></div>
