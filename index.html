@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="jp ノート">
 <meta name="theme-color" content="#ffffff">
-<title>jp ノート — 日々の記録</title>
+<title>jp ノート — 日本語学習</title>
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -165,7 +165,7 @@
 <div class="layout">
   <aside>
     <h1>ノート</h1>
-    <div class="sub">日々の記録・日付順</div>
+    <div class="sub">日本語学習・日付順</div>
     <button class="new-btn" id="newBtn" type="button"><span class="plus">＋</span>ノートを書く</button>
     <div class="side-label">マイノート</div>
     <nav class="side-nav">
@@ -178,7 +178,7 @@
   </aside>
   <main>
     <div class="topbar">
-      <span>Notebook / 日々の記録</span>
+      <span>Notebook / 日本語学習</span>
       <span class="right"><span>プライベート</span><button class="sync-mini" id="syncMini" type="button">sync</button></span>
     </div>
     <div class="today-line" id="todayLine"></div>
@@ -572,7 +572,7 @@
       '.when{font-size:12px;color:#8a8a84;font-family:sans-serif}h2{font-size:20px;margin:6px 0 10px;line-height:1.55}'+
       '.body{white-space:pre-wrap;font-size:15px}img{max-width:100%;margin-top:12px;border:1px solid #e3e3de}'+
       '@media print{body{margin:0 auto}}</style></head><body>'+
-      '<div class="head">Notebook / 日々の記録</div>'+
+      '<div class="head">Notebook / 日本語学習</div>'+
       sorted.map(function(n){
         return '<article><div class="when">'+esc(dateLabel(n.date))+'</div>'+
           (n.title.trim()?'<h2>'+esc(n.title)+'</h2>':'')+
